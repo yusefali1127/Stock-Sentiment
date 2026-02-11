@@ -49,7 +49,7 @@ export default function HomePage() {
 
                 <List>
                     {results.map((res) => (
-                        <ListItemButton key = {`${res.symbol}-${res.exchange || ""}`}>
+                        <ListItemButton onClick={() => handleStockClick(res)} key = {`${res.symbol}-${res.exchange || ""}`}>
                             <ListItemText primary={`${res.symbol} - ${res.exchange}`} secondary={res.shortname} />
                         </ListItemButton>
                     ))}

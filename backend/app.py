@@ -18,13 +18,15 @@ def search_stock():
         
         # Return stock info
         return jsonify({
-            'symbol': info.get('symbol'),
-            'name': info.get('longName'),
-            'shortName': info.get('shortName'),
-            'price': info.get('regularMarketPrice'),
-            'exchange': info.get('exchange'),
-            'change': info.get('regularMarketChangePercent'),
-            'logo': info.get('logo_url')
+            'results': [{
+                'symbol': info.get('symbol'),
+                'name': info.get('longName'),
+                'shortName': info.get('shortName'),
+                'price': info.get('regularMarketPrice'),
+                'exchange': info.get('exchange'),
+                'change': info.get('regularMarketChangePercent'),
+                'logo': info.get('logo_url')
+            }]
         }), 200
     
     except Exception as e:
@@ -62,15 +64,17 @@ def get_stock_data(symbol):
             })
 
         return jsonify({
-            'symbol': info.get('symbol'),
-            'period': period,
-            'name': info.get('longName'),
-            'shortName': info.get('shortName'),
-            'currentPrice': info.get('regularMarketPrice'),
-            'exchange': info.get('exchange'),
-            'change': info.get('regularMarketChangePercent'),
-            'logo': info.get('logo_url'),
-            'priceHistory': price_history
+            'results': [{
+                'symbol': info.get('symbol'),
+                'period': period,
+                'name': info.get('longName'),
+                'shortName': info.get('shortName'),
+                'currentPrice': info.get('regularMarketPrice'),
+                'exchange': info.get('exchange'),
+                'change': info.get('regularMarketChangePercent'),
+                'logo': info.get('logo_url'),
+                'priceHistory': price_history
+            }]
         }), 200
     
     except Exception as e:
