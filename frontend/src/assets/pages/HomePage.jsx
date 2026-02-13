@@ -5,6 +5,7 @@ import { ListItemButton, ListItemText } from '@mui/material';
 import { List } from '@mui/material';
 import { Typography } from '@mui/material';
 import { Alert } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
 import SearchBar from '../components/SearchBar';
 import StockPage from './StockPage';
 
@@ -13,6 +14,7 @@ export default function HomePage() {
     const [error, setError] = useState("");
     const [results, setResults] = useState([]);
     const [selectedStock, setSelectedStock] = useState(null);
+    const navigate = useNavigate(); // Hook for URL navigation
 
     const search = async (query) => {
         setLoading(true);
@@ -31,8 +33,8 @@ export default function HomePage() {
     }
     };
 
-    const handleStockClick = () => {
-        NavigationPreloadManager(`/stock/${selectedStock.symbol}`);
+    const handleStockClick = (stock) => {
+        navigate(`/stock/${stock.symbol}`);
     }
 
     return (
@@ -50,7 +52,7 @@ export default function HomePage() {
                 <List>
                     {results.map((res) => (
                         <ListItemButton onClick={() => handleStockClick(res)} key = {`${res.symbol}-${res.exchange || ""}`}>
-                            <ListItemText primary={`${res.symbol} - ${res.exchange}`} secondary={res.shortname} />
+                            <ListItemText primary={`${res.shortName} (${res.symbol})`} secondary={res.exchange} />
                         </ListItemButton>
                     ))}
                 </List>
