@@ -46,6 +46,19 @@ export default function StockPage() {
     const stockInfo = stockData?.results?.[0];
     const isDataForCurrentPeriod = stockInfo?.period === period;
 
+    const getCurrencySymbol = (currencyCode) => {
+        // Add more symbols if needed
+        const symbols = {
+            USD: "$",
+            EUR: "€",
+            GBP: "£",
+            JPY: "¥",
+            CNY: "¥",
+            INR: "₹",
+        };
+        return symbols[currencyCode] || currencyCode;
+    }
+
     return (
         <Box sx={{ px: 3, py: 2 }}>
         <SearchBar />
@@ -57,7 +70,7 @@ export default function StockPage() {
             {stockInfo && (
                 <Box sx={{ mb: 2 }}>
                     <Typography variant="h6">
-                        Current Price: {stockInfo.currentPrice?.toFixed(2)}
+                        Current Price: {getCurrencySymbol(stockInfo.currency)}{stockInfo.currentPrice?.toFixed(2)}
                     </Typography>
                     <Typography variant="body2" color="textSecondary">
                         Exchange: {stockInfo.exchange} | Currency: {stockInfo.currency}
