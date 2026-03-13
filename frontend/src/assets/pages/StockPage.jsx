@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { Box, Paper, Typography, Tabs, Tab, Alert } from '@mui/material';
+import { Grid, Box, Paper, Typography, Tabs, Tab, Alert } from '@mui/material';
 import { Chart } from "chart.js/auto";
 import SearchBar from '../components/SearchBar';
 import StockChart from '../components/StockChart';
+import StockNews from '../components/StockNews';
 
 export default function StockPage() {
     const { symbol } = useParams();
@@ -46,7 +47,7 @@ export default function StockPage() {
     const isDataForCurrentPeriod = stockInfo?.period === period;
 
     return (
-        <>
+        <Box sx={{ px: 3, py: 2 }}>
         <SearchBar />
         <Box sx={{ mb: 2 }}>
             <Typography variant="h4" component="h1" gutterBottom>
@@ -64,26 +65,55 @@ export default function StockPage() {
                 </Box>
             )}
 
-            <Tabs sx={{ mb: 2 }} value={period} onChange={(e, newValue) => setPeriod(newValue)}>
-                {periods.map(p => (
-                    <Tab key={p} label={p.toUpperCase()} value={p} />
-                ))}
-            </Tabs>
 
-            {loading && <Alert severity="info">Loading data...</Alert>}
-            {stockData?.error && <Alert severity="error">{stockData.error}</Alert>}
+            <Box 
+                sx={{
+                    display: 'flex',
+                    flexDirection: { xs: "column", md: "row" },
+                    gap: 2,
+                    alignItems: "stretch",
+                    width: "100%",
+                }}>
 
-            {stockInfo?.priceHistory && isDataForCurrentPeriod && (
-                <Paper elevation={3} sx={{ p: 2, mb: 2 }}>
-                    <StockChart
-                        priceHistory={stockInfo.priceHistory}
-                        stockName={stockInfo.name}
-                        symbol={symbol}
-                        period={period}
-                    />
-                </Paper>
-            )}
+                <Box sx={{ flex: "1 1 auto", minWidth: 0}}>
+                    <Tabs sx={{ mb: 2 }} value={period} onChange={(e, newValue) => setPeriod(newValue)}>
+                        {periods.map(p => (
+                            <Tab key={p} label={p.toUpperCase()} value={p} />
+                        ))}
+                    </Tabs>
+
+                    {loading && <Alert severity="info">Loading data...</Alert>}
+                    {stockData?.error && <Alert severity="error">{stockData.error}</Alert>}
+
+                    {stockInfo?.priceHistory && isDataForCurrentPeriod && (
+                        <Paper elevation={3} sx={{ p: 2, mb: 2, minWidth: 0 }}>
+                            <StockChart
+                                priceHistory={stockInfo.priceHistory}
+                                stockName={stockInfo.name}
+                                symbol={symbol}
+                                period={period}
+                            />
+                        </Paper>
+                    )}
+                </Box>
+
+                <Box 
+                    sx={{
+                        flex: { xs: "1 1 auto", md: "0 0 900px" },
+                        width: { md: 900 },
+                        maxWidth: { md: 900 },
+                        minWidth: { md: 280 },
+                        minWidth: 0,
+                    }}>
+                    <Paper elevation={3} sx={{ p: 2, minWidth: 0 }}>
+                        <Typography variant="h6" gutterBottom>
+                            Latest News
+                        </Typography>
+                        <StockNews news={stockInfo?.news?.articles} />
+                    </Paper>
+                </Box>
+            </Box>
         </Box>
-        </>
+        </Box>
     )
 }
