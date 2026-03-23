@@ -63,8 +63,22 @@ def get_stock_data(symbol):
         #news = stock.news
 
         stock_name = get_stock_name(symbol, info)
-        url = f"https://newsapi.org/v2/everything?q={stock_name}&language=en&searchIn=title,description&sortBy=publishedAt&pageSize=5&apiKey={news_key}"
-        response = requests.get(url)
+
+        blacklisted_domains = [
+            "pypi.org", "github.com",
+        ]
+
+        params = {
+            "q": stock_name,
+            "language": "en",
+            "searchIn": "title,description",
+            "sortBy": "publishedAt",
+            "pageSize": 5,
+            "excludeDomains": ",".join(blacklisted_domains),
+            "apiKey": news_key,
+        }
+    
+        response = requests.get("https://newsapi.org/v2/everything", params=params)
         news_data = response.json()
 
         for timestamp, row in hist.iterrows(): # Iterate over historical data rows

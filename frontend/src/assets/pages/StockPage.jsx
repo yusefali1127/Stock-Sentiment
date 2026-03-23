@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { Grid, Box, Paper, Typography, Tabs, Tab, Alert } from '@mui/material';
+import { Grid, Box, Paper, Typography, Tabs, Tab, Alert, Button } from '@mui/material';
 import { Chart } from "chart.js/auto";
 import SearchBar from '../components/SearchBar';
 import StockChart from '../components/StockChart';
@@ -13,6 +13,9 @@ export default function StockPage() {
     const [stockData, setStockData] = useState(null);
     const [stockCache, setStockCache] = useState({}); // Cache for stock data
     const [newsCache, setNewsCache] = useState({}); // Cache for news data
+    const [sentimentLoading, setSentimentLoading] = useState(false);
+    const [sentimentError, setSentimentError] = useState("");
+    const [sentimentResult, setSentimentResult] = useState(null);
 
     const periods = ['1d', '1wk', '1mo', '3mo', '1y', 'max'];
 
@@ -59,6 +62,28 @@ export default function StockPage() {
         return symbols[currencyCode] || currencyCode;
     }
 
+    const runSentiment = async () => {
+        const articles = stockInfo?.news?.articles || [];
+        setSentimentLoading(true);
+        setSentimentError("");
+
+        try {
+            const response = await fetch(`http://localhost:5000/api/sentiment`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ symbol, articles }),
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(`Server error: ${data.error || response.statusText}`);
+            setSentimentResult(data);
+        } catch (err) {
+            setSentimentError(err.message || "Failed to run analysis - an unexpected error occurred.");
+            setSentimentResult(null);
+            } finally {
+                setSentimentLoading(false);
+            }
+    };
+
     return (
         <Box sx={{ px: 3, py: 2 }}>
         <SearchBar />
@@ -75,6 +100,14 @@ export default function StockPage() {
                     <Typography variant="body2" color="textSecondary">
                         Exchange: {stockInfo.exchange} | Currency: {stockInfo.currency}
                     </Typography>
+                    <Button 
+                        variant="contained" 
+                        color="success" 
+                        sx={{ mt: 2, mb: 2 }} 
+                        onClick={runSentiment} 
+                        disabled={sentimentLoading}
+                    >
+                        Run Sentiment Analysis</Button>
                 </Box>
             )}
 
