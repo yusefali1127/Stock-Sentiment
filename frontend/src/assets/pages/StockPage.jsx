@@ -83,6 +83,29 @@ export default function StockPage() {
                 setSentimentLoading(false);
             }
     };
+ 
+    // Map sentiment result to article
+    const renderSentimentResult = React.useMemo(()=> {
+        const map = new Map();
+        (sentimentResult?.articles || []).forEach(article => {
+            if (article.url) {
+                map.set(article.url, article.compound);
+            }
+        });
+        return map;
+    }, [sentimentResult]);
+
+    // Get overall sentiment score
+    const overall = sentimentResult?.overallSentiment
+
+    // Set colour of sentiment score
+    let overallSentimentColour = "text.secondary";
+    // Ensure score is a number before comparing
+    if (typeof overall === "number") {
+    overallSentimentColour = overall >= 0.05 ? "success.main" // Green
+                    : overall <= -0.05 ? "error.main" // Red
+                    : "text.secondary";
+    }
 
     return (
         <Box sx={{ px: 3, py: 2 }}>
@@ -105,9 +128,17 @@ export default function StockPage() {
                         color="success" 
                         sx={{ mt: 2, mb: 2 }} 
                         onClick={runSentiment} 
-                        disabled={sentimentLoading}
+                        // Disable button while loading or if result already exists
+                        disabled={sentimentLoading || Boolean(sentimentResult)}
                     >
-                        Run Sentiment Analysis</Button>
+                        Run Sentiment Analysis
+                    </Button>
+
+                    {typeof overall === "number" && (
+                        <Typography sx={{ color: overallSentimentColour }}>
+                            Overall Sentiment: {overall.toFixed(2)} ({sentimentResult?.direction})
+                        </Typography>
+                    )}
                 </Box>
             )}
 
@@ -155,7 +186,7 @@ export default function StockPage() {
                         <Typography variant="h6" gutterBottom>
                             Latest News
                         </Typography>
-                        <StockNews news={stockInfo?.news?.articles} />
+                        <StockNews news={stockInfo?.news?.articles} sentimentResult={renderSentimentResult}/>
                     </Paper>
                 </Box>
             </Box>

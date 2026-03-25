@@ -5,9 +5,11 @@ from dotenv import load_dotenv
 from flask import Flask, request,  jsonify
 from flask_cors import CORS
 import yfinance as yf # For stock data
+from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer # Sentiment analysis model
 load_dotenv() # Load environment variables from .env file
 
 news_key = os.getenv("NEWSAPI_KEY")
+analyser = SentimentIntensityAnalyzer() # Initialize sentiment analyzer
 
 app = Flask(__name__)
 CORS(app) # Enable CORS for all routes
@@ -65,7 +67,7 @@ def get_stock_data(symbol):
         stock_name = get_stock_name(symbol, info)
 
         blacklisted_domains = [
-            "pypi.org", "github.com",
+            "pypi.org", "github.com", "Sdomi.pl"
         ]
 
         params = {
@@ -133,7 +135,51 @@ def get_stock_name(symbol, info):
             clean_name = clean_name[:-len(suffix)].strip()
     
     return clean_name if clean_name else short_name
-    
+
+
+@app.route('/api/sentiment', methods=["POST"])
+def sentiment():
+    data = request.get_json(force=True) or {}
+    symbol = data.get("symbol")
+    articles = data.get("articles", [])
+    scored = []
+    compounds = []
+
+    for a in articles:
+        title = (a.get("title") or "").strip()
+        description = (a.get("description") or "").strip()
+        text = (title + ". " + description).strip()
+
+        if not text:
+            continue
+
+        score = analyser.polarity_scores(text)
+        compound = float(score.get("compound", 0))
+        compounds.append(compound)
+
+        scored.append({
+            "title": title,
+            "description": description,
+            "url": a.get("url"),
+            "score": score,
+            "compound": compound # Neg, neu, pos
+        })
+
+    overall =  sum(compounds) / len(compounds) if compounds else 0
+
+    if overall >= 0.05:
+        direction = "positive"
+    elif overall <= -0.05:
+        direction = "negative"
+    else:
+        direction = "neutral"
+
+    return jsonify({
+        "overallSentiment": overall,
+        "direction": direction,
+        "articles": scored
+        }
+    )
         
 if __name__ == '__main__':
     app.run(debug=True)

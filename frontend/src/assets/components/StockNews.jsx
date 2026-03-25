@@ -2,14 +2,26 @@
 import { Box, Paper, Card, CardContent, Typography, Link } from '@mui/material';
 
 
-export default function StockNews({ news }) {
+export default function StockNews({ news, sentimentResult }) {
     if (!news || news.length === 0) {
         return <Typography variant="body1">No news available.</Typography>;
     }
 
     return (
         <Box sx={{ maxHeight: "600px", overflowX: "hidden", overflowY: "auto" }}>
-            {news.map((article, index) => (
+            {news.map((article, index) => {
+                const score = article?.url ? sentimentResult?.get(article.url) : undefined;
+
+
+                // Set colour of sentiment score
+                let sentimentColour = "text.secondary";
+                // Ensure score is a number before comparing
+                if (typeof score === "number") {
+                    sentimentColour = score >= 0.05 ? "success.main" // Green
+                                    : score <= -0.05 ? "error.main" // Red
+                                    : "text.secondary";
+                }
+                return (
                 <Box key={index}>
                     <Card variant="outlined" sx={{ mb: 2, width: "100%" }}>
                         <CardContent>
@@ -21,7 +33,13 @@ export default function StockNews({ news }) {
                                 color="inherit"
                             >
                                 <Typography variant="h6" gutterBottom>
-                                    {article.title}
+                                    {typeof score === "number" && (
+                                        <Typography
+                                            component="span"
+                                            sx={{ color: sentimentColour, fontWeight: "600" }}>
+                                                {` (${score.toFixed(2)}) `}
+                                        </Typography>)}
+                                     | {article.title}
                                 </Typography>
                             </Link>
 
@@ -39,7 +57,8 @@ export default function StockNews({ news }) {
                         </CardContent>
                     </Card>
                 </Box>
-            ))}
+                );
+            })}
         </Box>
     )
 }
