@@ -7,7 +7,56 @@ import 'chartjs-adapter-date-fns';
 
 Chart.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, TimeScale);
 
-export default function StockChart({ priceHistory, stockName, symbol, period}) {
+// Plugin to draw sentiment arrows on the chart
+const sentimentPlugin = {
+    id: "sentimentArrows",
+    afterDatasetsDraw(chart, _args, pluginOptions) {
+        const markers = pluginOptions?.markers || [];
+        if (!markers.length) return; // No markers to draw
+
+        const { ctx, chartArea, scales } = chart;
+        const xScale = scales?.x;
+        if (!xScale) return; // xScale is required to position markers
+
+        const y = chartArea.top + 12; // Position arrows near the top of the chart
+        const size = 7; // Arrow size
+
+        ctx.save();
+        ctx.globalAlpha = 0.85; // Slightly transparent arrows
+
+        for (const m of markers) {
+            if (!m?.date || typeof m.compound !== "number") continue; // Validate marker data
+
+            const x = xScale.getPixelForValue(m.date.getTime()); // Convert date to pixel position
+            if (x < chartArea.left || x > chartArea.right) continue; // Skip markers outside chart area
+
+            const dir = 
+                m.compound >= 0.05 ? "up" :
+                m.compound <= -0.05 ? "down" :
+                "neutral";
+            
+            if (dir === "neutral") continue; // Skip neutral sentiment
+
+            ctx.fillStyle = dir === "up" ? "rgba(46, 125, 50, 0.95)" : "rgba(211, 47, 47, 0.95)"; 
+
+            ctx.beginPath();
+            if (dir === "up") {
+                ctx.moveTo(x, y -size); // Top point
+                ctx.lineTo(x - size, y +size); // Bottom left
+                ctx.lineTo(x + size, y + size); // Bottom right
+            } else {
+                ctx.moveTo(x, y + size); // Bottom point
+                ctx.lineTo(x - size, y - size); // Top left
+                ctx.lineTo(x + size, y - size); // Top right
+            }
+            ctx.closePath();
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+}
+
+export default function StockChart({ priceHistory, stockName, symbol, period, sentimentArrows = [] }) {
     // If priceHistory is null or empty, display message 
     if (!priceHistory || priceHistory.length === 0) {
         return <Typography variant="body1">No data available for the selected period.</Typography>;
@@ -55,7 +104,9 @@ export default function StockChart({ priceHistory, stockName, symbol, period}) {
                 callbacks: {
                     label: (context) => `$${context.parsed.y.toFixed(2)}` // Format tooltip to show price with 2 decimal places
                 }
-            }
+            },
+            // Pass sentiment markers to the plugin
+            sentimentArrows: { markers: sentimentArrows }
         },
         scales: {
             x: {
@@ -82,7 +133,7 @@ export default function StockChart({ priceHistory, stockName, symbol, period}) {
 
     return (
         <Box sx={{ height:400, maxWidth: '100%' }}>
-            <Line data={chartData} options={options} />
+            <Line data={chartData} options={options} plugins={[sentimentPlugin]} />
         </Box>
     )
 }

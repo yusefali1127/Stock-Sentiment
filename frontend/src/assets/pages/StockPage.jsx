@@ -46,6 +46,10 @@ export default function StockPage() {
         fetchData();
     }, [symbol, period]);
 
+    useEffect(() => {
+        setSentimentResult(null); // Clear previous sentiment result when symbol changes
+    }, [symbol]);
+
     const stockInfo = stockData?.results?.[0];
     const isDataForCurrentPeriod = stockInfo?.period === period;
 
@@ -94,6 +98,48 @@ export default function StockPage() {
         });
         return map;
     }, [sentimentResult]);
+
+    // Make sentiment arrow per timeframe (hourly for 1d, daily for longer periods)
+    const sentimentArrows = React.useMemo(() => {
+        if (!sentimentResult) return [];
+
+        const articles = stockInfo?.news?.articles || [];
+        if (articles.length === 0) return [];
+
+        const bucketKey = (publishedAt) => {
+            const date = new Date(publishedAt);
+            if (Number.isNaN(date.getTime())) return null; // Invalid date
+            const iso = date.toISOString();
+            return period === "1d" ? iso.slice(0, 13) : iso.slice(0, 10); // 1d = group by hour, longer = group by day 
+        };
+
+        const buckets = new Map();
+        for (const article of articles) {
+            const url = article?.url;
+            const publishedAt = article?.publishedAt;
+            if (!url || !publishedAt) continue; // Skip if missing data
+
+            const compound = renderSentimentResult.get(url);
+            if (typeof compound !== "number") continue; // Skip if no sentiment score
+
+            const key = bucketKey(publishedAt);
+            if (!key) continue; // Skip if date is invalid
+
+            const bucketDate = 
+                key.length === 10
+                    ? new Date(`${key}T00:00:00Z`) // Use midnight for daily buckets
+                    : new Date(`${key}:00:00Z`); // Use start of hour for hourly buckets
+
+            const prev = buckets.get(key) || { date: bucketDate, sum: 0, n: 0 };
+            prev.sum += compound;
+            prev.n += 1;
+            buckets.set(key, prev);
+        }
+
+        return Array.from(buckets.values())
+            .map((b) => ({ date: b.date, compound: b.sum / b.n }))
+            .sort((a, b) => a.date - b.date); // Sort by date
+    }, [sentimentResult, stockInfo?.news?.articles, renderSentimentResult, period]);
 
     // Get overall sentiment score
     const overall = sentimentResult?.overallSentiment
@@ -169,6 +215,7 @@ export default function StockPage() {
                                 stockName={stockInfo.name}
                                 symbol={symbol}
                                 period={period}
+                                sentimentArrows={sentimentArrows}
                             />
                         </Paper>
                     )}
