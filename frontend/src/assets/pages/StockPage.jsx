@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { Grid, Box, Paper, Typography, Tabs, Tab, Alert, Button } from '@mui/material';
+import { Grid, Box, Paper, Typography, Tabs, Tab, Alert, Button, IconButton, Tooltip } from '@mui/material';
+import StarIcon from '@mui/icons-material/Star';
+import StarBorderIcon from '@mui/icons-material/StarBorder';
 import { Chart } from "chart.js/auto";
 import SearchBar from '../components/SearchBar';
 import StockChart from '../components/StockChart';
 import StockNews from '../components/StockNews';
+import { useFavourites } from "../hooks/useFavourites";
 
 export default function StockPage() {
     const { symbol } = useParams();
@@ -16,6 +19,7 @@ export default function StockPage() {
     const [sentimentLoading, setSentimentLoading] = useState(false);
     const [sentimentError, setSentimentError] = useState("");
     const [sentimentResult, setSentimentResult] = useState(null);
+    const { toggle, isFavourite } = useFavourites();
 
     const periods = ['1d', '1wk', '1mo', '3mo', '1y', 'max'];
 
@@ -156,10 +160,28 @@ export default function StockPage() {
     return (
         <Box sx={{ px: 3, py: 2 }}>
         <SearchBar />
-        <Box sx={{ mb: 2 }}>
-            <Typography variant="h4" component="h1" gutterBottom>
-                {stockInfo?.name} ({symbol})
-            </Typography>
+        <Box sx={{ mb: 2, textAlign: "center" }}>
+            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1, mb: 1 }}>
+                <Typography variant="h4" component="h1" gutterBottom>
+                    {stockInfo?.name} ({symbol})
+                </Typography>
+                {stockInfo && (
+                    <Tooltip title={isFavourite(symbol) ? "Remove from favourites" : "Add to favourites"}>
+                        <IconButton
+                            onClick={() => toggle({
+                                symbol: stockInfo.symbol || symbol,
+                                name: stockInfo.name,
+                                price: stockInfo.currentPrice,
+                                currency: stockInfo.currency,
+                                logo: stockInfo.logo,
+                            })}
+                            color={isFavourite(symbol) ? "warning" : "default"}
+                        >
+                            {isFavourite(symbol) ? <StarIcon /> : <StarBorderIcon />}
+                        </IconButton>
+                    </Tooltip>
+                )}
+            </Box>
 
             {stockInfo && (
                 <Box sx={{ mb: 2 }}>

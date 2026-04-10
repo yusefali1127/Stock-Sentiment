@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import HomePage from './assets/pages/HomePage';
 import StockPage from './assets/pages/StockPage';
 import NavBar from './assets/components/NavBar';
+import FavouritesPage from './assets/pages/FavouritesPage';
 
 const darkTheme = createTheme({
   palette: {
@@ -25,6 +26,7 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/stock/:symbol" element={<StockPage />} />
+          <Route path="/favourites" element={<FavouritesPage />} />
         </Routes>
       </BrowserRouter>
     </ThemeProvider>

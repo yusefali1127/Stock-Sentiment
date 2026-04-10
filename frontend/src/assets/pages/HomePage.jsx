@@ -8,11 +8,11 @@ import { Alert } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import SearchBar from '../components/SearchBar';
 import StockPage from './StockPage';
+import { useFavourites } from "../hooks/useFavourites";
+import FavouritesCard from '../components/FavouritesCard';
 
 export default function HomePage() {
-
-    
-
+    const { favourites } = useFavourites();
 
     return (
         <Box sx={{ width: "100%", maxWidth: "none", mx: 0, mt: 4, px: { xs: 1, sm: 2 } }}>
@@ -21,6 +21,19 @@ export default function HomePage() {
             </Typography>
 
             <SearchBar />
+
+            {favourites.length > 0 && (
+                <Box sx={{ mt: 4 }}>
+                    <Typography variant="h5" gutterBottom>
+                        Your Favourites
+                    </Typography>
+                    <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
+                        {favourites.map(stock => (
+                            <FavouritesCard key={stock.symbol} stock={stock} />
+                        ))}
+                    </Box>
+                </Box>
+            )}
         </Box> 
     );
 }

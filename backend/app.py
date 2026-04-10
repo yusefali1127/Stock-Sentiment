@@ -23,6 +23,10 @@ def search_stock():
     try:
         stock = yf.Ticker(query)
         info = stock.info
+
+        # If yfinance returns no meaningful data, the ticker doesn't exist
+        if not info.get('symbol') or not info.get('shortName'):
+            return jsonify({'results': []}), 200
         
         # Return stock info
         return jsonify({
