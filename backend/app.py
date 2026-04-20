@@ -71,7 +71,7 @@ def get_stock_data(symbol):
         stock_name = get_stock_name(symbol, info)
 
         blacklisted_domains = [
-            "pypi.org", "github.com", "Sdomi.pl"
+            "pypi.org", "github.com", "Sdomi.pl", "Slickdeals.net"
         ]
 
         params = {

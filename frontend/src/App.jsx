@@ -17,12 +17,24 @@ const darkTheme = createTheme({
 
 function App() {
   const [count, setCount] = useState(0)
+  // Theme state
+  const [mode, setMode] = useState(() => localStorage.getItem("themeMode") || "dark");
+  // Toggle theme mode
+  const theme = createTheme({ palette: { mode } });
+  const toggleMode = () => {
+    setMode(prev => {
+      // Toggle between light and dark mode
+      const next = prev === "light" ? "dark" : "light";
+      localStorage.setItem("themeMode", next);
+      return next;
+    })
+  }
 
   return (
-    <ThemeProvider theme={darkTheme}>
+    <ThemeProvider theme={theme}>
       <CssBaseline />
       <BrowserRouter>
-        <NavBar />
+        <NavBar mode={mode} toggleMode={toggleMode} />
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/stock/:symbol" element={<StockPage />} />

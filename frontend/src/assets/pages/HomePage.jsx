@@ -10,9 +10,11 @@ import SearchBar from '../components/SearchBar';
 import StockPage from './StockPage';
 import { useFavourites } from "../hooks/useFavourites";
 import FavouritesCard from '../components/FavouritesCard';
+import { useRecentlyViewed } from "../hooks/useRecentlyViewed";
 
 export default function HomePage() {
     const { favourites } = useFavourites();
+    const { recentlyViewed } = useRecentlyViewed();
 
     return (
         <Box sx={{ width: "100%", maxWidth: "none", mx: 0, mt: 4, px: { xs: 1, sm: 2 } }}>
@@ -29,6 +31,19 @@ export default function HomePage() {
                     </Typography>
                     <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
                         {favourites.map(stock => (
+                            <FavouritesCard key={stock.symbol} stock={stock} />
+                        ))}
+                    </Box>
+                </Box>
+            )}
+
+            {recentlyViewed.length > 0 && (
+                <Box sx={{ mt: 4 }}>
+                    <Typography variant="h5" gutterBottom>
+                        Recently Viewed
+                    </Typography>
+                    <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
+                        {recentlyViewed.map(stock => (
                             <FavouritesCard key={stock.symbol} stock={stock} />
                         ))}
                     </Box>

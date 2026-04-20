@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import { Grid, Box, Paper, Typography, Tabs, Tab, Alert, Button, IconButton, Tooltip } from '@mui/material';
 import StarIcon from '@mui/icons-material/Star';
@@ -8,6 +8,7 @@ import SearchBar from '../components/SearchBar';
 import StockChart from '../components/StockChart';
 import StockNews from '../components/StockNews';
 import { useFavourites } from "../hooks/useFavourites";
+import { useRecentlyViewed } from "../hooks/useRecentlyViewed";
 
 export default function StockPage() {
     const { symbol } = useParams();
@@ -20,7 +21,8 @@ export default function StockPage() {
     const [sentimentError, setSentimentError] = useState("");
     const [sentimentResult, setSentimentResult] = useState(null);
     const { toggle, isFavourite } = useFavourites();
-
+    const { addRecentStock } = useRecentlyViewed();
+    const hasAddedToRecentlyViewed = useRef(false); // Track if we've added to recently viewed
     const periods = ['1d', '1wk', '1mo', '3mo', '1y', 'max'];
 
     useEffect(() => {
@@ -54,8 +56,24 @@ export default function StockPage() {
         setSentimentResult(null); // Clear previous sentiment result when symbol changes
     }, [symbol]);
 
+
+
     const stockInfo = stockData?.results?.[0];
     const isDataForCurrentPeriod = stockInfo?.period === period;
+
+    // Add stock to recently viewed when stockInfo is available and symbol changes
+    useEffect(() => {
+        if (stockInfo && stockInfo.symbol !== hasAddedToRecentlyViewed.current) {
+            hasAddedToRecentlyViewed.current = stockInfo.symbol;
+            addRecentStock({
+                symbol: stockInfo.symbol || symbol,
+                name: stockInfo.name,
+                price: stockInfo.currentPrice,
+                currency: stockInfo.currency,
+                logo: stockInfo.logo,
+            })
+        }
+    }, [stockInfo])
 
     const getCurrencySymbol = (currencyCode) => {
         // Add more symbols if needed

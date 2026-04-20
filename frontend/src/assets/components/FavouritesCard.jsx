@@ -1,4 +1,4 @@
-import Reaxt from 'react';
+import React from 'react';
 import { Card, CardContent, CardActionArea, Avatar, Box, Typography, IconButton } from '@mui/material';
 import StarIcon from '@mui/icons-material/Star';
 import { useNavigate } from 'react-router-dom';
@@ -40,8 +40,9 @@ export default function FavouritesCard({ stock }) {
                             onError={(e) => { e.target.style.display = "none"; }}
                         />
                     ) : (
+                        // First letter of symbol if logo is missing
                         <Avatar sx={{ width: 36, height: 36, bgcolor: "primary.main" }}>
-                            {stock.symbol.slice(0, 2).toUpperCase()} // First 2 letters of symbol if logo is missing
+                            {stock.symbol.slice(0, 1).toUpperCase()} 
                         </Avatar>
                     )}
                     <Typography variant="caption" color="text.secondary" fontWeight="bold">
