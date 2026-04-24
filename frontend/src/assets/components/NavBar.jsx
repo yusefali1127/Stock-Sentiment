@@ -17,7 +17,6 @@ export default function NavBar({ mode, toggleMode }) {
                     color="inherit"
                     component={RouterLink}
                     to="/favourites"
-                    startIcon={<StarIcon />}
                     sx={{ textTransform: "none", fontSize: "1.1rem" }}
                 >
                     Favourites

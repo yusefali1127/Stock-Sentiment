@@ -21,28 +21,23 @@ def search_stock():
         return jsonify({'error': 'Query parameter is required'}), 400
     
     try:
-        stock = yf.Ticker(query)
-        info = stock.info
-
-        # If yfinance returns no meaningful data, the ticker doesn't exist
-        if not info.get('symbol') or not info.get('shortName'):
-            return jsonify({'results': []}), 200
-        
-        # Return stock info
+        # Find matching stocks in yfinance
+        results = yf.Search(query, max_results=3).quotes
+        if not results:
+            # Search returns no results
+            return jsonify({"results": []}), 200
         return jsonify({
-            'results': [{
-                'symbol': info.get('symbol'),
-                'name': info.get('longName'),
-                'shortName': info.get('shortName'),
-                'price': info.get('regularMarketPrice'),
-                'exchange': info.get('exchange'),
-                'change': info.get('regularMarketChangePercent'),
-                'logo': info.get('logo_url')
-            }]
-        }), 200
-    
+            "results": [
+                {
+                    "symbol": stock.get("symbol"),
+                    "shortName": stock.get("shortname") or stock.get("longname") or stock.get("symbol"),
+                    "exchange": stock.get("exchDisp") or stock.get("exch"),
+                }
+                for stock in results
+            ]}), 200
     except Exception as e:
         return jsonify({'error': str(e)}), 500
+
     
 @app.route('/api/stock/<symbol>')
 def get_stock_data(symbol):

@@ -182,6 +182,7 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
 
     // Request permission to show alerts
     const handleAddAlert = async (threshold) => {
+        // Request permission if not granted
         if (Notification.permission === "default") {
             await Notification.requestPermission();
         }
@@ -208,6 +209,7 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
                 {stockInfo && (
                     <Tooltip title={isFavourite(symbol) ? "Remove from favourites" : "Add to favourites"}>
                         <IconButton
+                            sx={{ mb: 1.5 }}
                             onClick={() => toggle({
                                 symbol: stockInfo.symbol || symbol,
                                 name: stockInfo.name,
@@ -299,7 +301,7 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
                 }}>
 
                 <Box sx={{ flex: "1 1 auto", minWidth: 0}}>
-                    <Tabs sx={{ mb: 2 }} value={period} onChange={(e, newValue) => setPeriod(newValue)}>
+                    <Tabs variant="fullWidth" sx={{ mb: 2 }} value={period} onChange={(e, newValue) => setPeriod(newValue)}>
                         {periods.map(p => (
                             <Tab key={p} label={p.toUpperCase()} value={p} />
                         ))}
