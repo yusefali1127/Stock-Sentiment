@@ -8,6 +8,8 @@ import HomePage from './assets/pages/HomePage';
 import StockPage from './assets/pages/StockPage';
 import NavBar from './assets/components/NavBar';
 import FavouritesPage from './assets/pages/FavouritesPage';
+import ComparisonPage from './assets/pages/ComparisonPage'
+import { useAlerts } from './assets/hooks/useAlerts';
 
 const darkTheme = createTheme({
   palette: {
@@ -29,6 +31,7 @@ function App() {
       return next;
     })
   }
+  const { alerts, addAlert, removeAlert } = useAlerts(); // Initialise alerts system
 
   return (
     <ThemeProvider theme={theme}>
@@ -37,8 +40,9 @@ function App() {
         <NavBar mode={mode} toggleMode={toggleMode} />
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/stock/:symbol" element={<StockPage />} />
+          <Route path="/stock/:symbol" element={<StockPage alerts={alerts} addAlert={addAlert} removeAlert={removeAlert} />} />
           <Route path="/favourites" element={<FavouritesPage />} />
+          <Route path="/comparison" element={<ComparisonPage />} />
         </Routes>
       </BrowserRouter>
     </ThemeProvider>

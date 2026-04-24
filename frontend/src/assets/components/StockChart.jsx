@@ -4,12 +4,55 @@ import { Box, Typography } from "@mui/material";
 import { Chart, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, TimeScale } from "chart.js/auto";
 import 'chartjs-adapter-date-fns';
 
-
+// Register chart.js components
 Chart.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, TimeScale);
 
 // Plugin to draw sentiment arrows on the chart
 const sentimentPlugin = {
     id: "sentimentArrows",
+    afterEvent(chart, args, pluginOptions) {
+        const event = args.event;
+        const markers = pluginOptions?.markers || [];
+        // Check if event is a tooltip hover
+        if (event.type !== "mousemove" && event.type !== "mouseout") return;
+        if (event.type === "mouseout") {
+            if (chart._hoveredSentimentMarker) {
+                chart._hoveredSentimentMarker = null;
+                args.changed = true; // Trigger redraw to remove highlight
+            }
+            return;
+        }
+
+        const { chartArea, scales } = chart;
+        const xScale = scales?.x;
+        if (!xScale) return;
+
+        const y = chartArea.top + 12; // Same y position as arrows
+        const hitRadius = 10; // Hover detection radius
+        let found = null;
+
+        for (const marker of markers) {
+            if (!marker?.date || typeof marker.compound !== "number") continue;
+            const dir = marker.compound >= 0.05 ? "up" : marker.compound <= -0.05 ? "down" : "neutral"; 
+            if (dir === "neutral") continue; // Skip neutral sentiment
+
+            const x = xScale.getPixelForValue(marker.date.getTime());
+            if (x < chartArea.left || x > chartArea.right) continue;
+
+            if (Math.abs(event.x - x) <= hitRadius && Math.abs(event.y - y) <= hitRadius) {
+                found = { ...marker, px: x, py: y};
+                break;
+            }
+        }
+
+        // Update state if hovered marker has changed
+        const prev = chart._hoveredSentimentMarker;
+        const hasChanged = (!prev && found) || (prev && !found) || (prev && found && prev.px !== found.px);
+        if (hasChanged) {
+            chart._hoveredSentimentMarker = found;
+            args.changed = true; // Trigger redraw to show/hide highlight
+        }
+    },
     afterDatasetsDraw(chart, _args, pluginOptions) {
         const markers = pluginOptions?.markers || [];
         if (!markers.length) return; // No markers to draw
@@ -36,7 +79,8 @@ const sentimentPlugin = {
                 "neutral";
             
             if (dir === "neutral") continue; // Skip neutral sentiment
-
+            
+            // Arrow colours
             ctx.fillStyle = dir === "up" ? "rgba(46, 125, 50, 0.95)" : "rgba(211, 47, 47, 0.95)"; 
 
             ctx.beginPath();
@@ -53,6 +97,43 @@ const sentimentPlugin = {
             ctx.fill();
         }
         ctx.restore();
+
+        // Draw hover tooltip
+        const hovered = chart._hoveredSentimentMarker;
+        if (!hovered) return;
+
+        const { px, py, compound } = hovered;
+        // Tooltip sentiment direction
+        const label = `${compound >= 0 ? "+" : ""}${compound.toFixed(2)}`;
+        const padding = 6;
+        const boxHeight = 22;
+        ctx.save();
+        ctx.font = "bold 12px sans-serif";
+        // Calculate tooltip dimensions
+        const textWidth = ctx.measureText(label).width;
+        const boxWidth = textWidth + padding * 2;
+        
+
+        // Position tooltip above arrow, move below if near top edge
+        let tx = px - boxWidth / 2;
+        let ty = py - size - boxHeight - 4;
+        if (ty < chartArea.top) {
+            ty = py + size + 4;
+        }
+
+        tx = Math.max(chartArea.left, Math.min(tx, chartArea.right - boxWidth)); // Keep within horizontal bounds
+        ctx.globalAlpha = 0.92; // Slight transparency for tooltip
+        // Green for positive, red for negative
+        ctx.fillStyle = compound >= 0.05 ? "rgba(46, 125, 50, 0.95)" : "rgba(211, 47, 47, 0.95)"; 
+        ctx.beginPath();
+        ctx.roundRect(tx, ty, boxWidth, boxHeight, 4);
+        ctx.fill();
+        ctx.globalAlpha = 1 // Text opacity
+        ctx.fillStyle = "#fff"; // White text
+        ctx.textBaseline = "middle"; // Centre of text box
+        ctx.fillText(label, tx + padding, ty + boxHeight / 2); // Draw text with padding
+        ctx.restore();
+
     }
 }
 
@@ -62,6 +143,7 @@ export default function StockChart({ priceHistory, stockName, symbol, period, se
         return <Typography variant="body1">No data available for the selected period.</Typography>;
     }
 
+    // Map period to interval for x-axis 
     const mapTimeUnit = () => {
         switch (period) {
             case "1d": return "minute";

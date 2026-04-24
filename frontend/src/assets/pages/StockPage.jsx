@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
-import { Grid, Box, Paper, Typography, Tabs, Tab, Alert, Button, IconButton, Tooltip } from '@mui/material';
+import { Grid, Box, Paper, Typography, Tabs, Tab, Alert, Button, List, ListItem, ListItemText, ListItemSecondaryAction, IconButton, Tooltip, TextField, InputLabel, FormControl, MenuItem, Snackbar } from '@mui/material';
 import StarIcon from '@mui/icons-material/Star';
+import DeleteIcon from '@mui/icons-material/Delete';
 import StarBorderIcon from '@mui/icons-material/StarBorder';
 import { Chart } from "chart.js/auto";
 import SearchBar from '../components/SearchBar';
@@ -9,8 +10,10 @@ import StockChart from '../components/StockChart';
 import StockNews from '../components/StockNews';
 import { useFavourites } from "../hooks/useFavourites";
 import { useRecentlyViewed } from "../hooks/useRecentlyViewed";
+import { useAlerts } from '../hooks/useAlerts';
+import { set } from 'date-fns';
 
-export default function StockPage() {
+export default function StockPage({ alerts, addAlert, removeAlert }) {
     const { symbol } = useParams();
     const [period, setPeriod] = useState('1d');
     const [loading, setLoading] = useState(false);
@@ -23,6 +26,9 @@ export default function StockPage() {
     const { toggle, isFavourite } = useFavourites();
     const { addRecentStock } = useRecentlyViewed();
     const hasAddedToRecentlyViewed = useRef(false); // Track if we've added to recently viewed
+    const [snackOpen, setSnackOpen] = useState(false); // Snackbar state for alert notifications
+    const [snackMessage, setSnackMessage] = useState(""); // Snackbar message state
+    const [alertThreshold, setAlertThreshold] = useState("");
     const periods = ['1d', '1wk', '1mo', '3mo', '1y', 'max'];
 
     useEffect(() => {
@@ -55,7 +61,6 @@ export default function StockPage() {
     useEffect(() => {
         setSentimentResult(null); // Clear previous sentiment result when symbol changes
     }, [symbol]);
-
 
 
     const stockInfo = stockData?.results?.[0];
@@ -175,6 +180,23 @@ export default function StockPage() {
                     : "text.secondary";
     }
 
+    // Request permission to show alerts
+    const handleAddAlert = async (threshold) => {
+        if (Notification.permission === "default") {
+            await Notification.requestPermission();
+        }
+        if (Notification.permission === "granted") {
+            // If threshold is above current price, alert when price goes above threshold, otherwise alert when it goes below
+            const type = threshold > stockInfo.currentPrice ? "above" : "below";
+            addAlert(symbol, threshold, type, getCurrencySymbol(stockInfo?.currency));
+            setSnackMessage(`Alert set for ${symbol} at ${getCurrencySymbol(stockInfo?.currency)}${Number(threshold).toFixed(2)}`);
+            setAlertThreshold("");
+            setSnackOpen(true); // Show snackbar notification
+        }
+    }
+    // Filter alerts for current stock
+    const symbolAlerts = alerts.filter(alert => alert.symbol === symbol)
+
     return (
         <Box sx={{ px: 3, py: 2 }}>
         <SearchBar />
@@ -202,7 +224,7 @@ export default function StockPage() {
             </Box>
 
             {stockInfo && (
-                <Box sx={{ mb: 2 }}>
+                <Box sx={{ mb: 0.1 }}>
                     <Typography variant="h6">
                         Current Price: {getCurrencySymbol(stockInfo.currency)}{stockInfo.currentPrice?.toFixed(2)}
                     </Typography>
@@ -228,6 +250,44 @@ export default function StockPage() {
                 </Box>
             )}
 
+            <Box sx={{ display: "flex", gap: 1, alignItems: "center", justifyContent: "center", mb: 2, flexWrap: "wrap" }}>
+                <TextField
+                    label="Price Threshold"
+                    size="small"
+                    type="number"
+                    value={alertThreshold}
+                    onChange={(e) => setAlertThreshold(e.target.value)}
+                    sx={{ width: 150 }}
+                />
+                <Button
+                    variant="outlined"
+                    onClick={() => {
+                        const t = parseFloat(alertThreshold);
+                        if (!isNaN(t)) handleAddAlert(t);
+                    }}
+                    disabled={!alertThreshold || parseFloat(alertThreshold) === stockInfo?.currentPrice}
+                >
+                    Add Alert
+                </Button>
+            </Box>
+
+            {symbolAlerts.length > 0 && (
+                <Box sx={{ mt: 1, display: "flex", flexDirection: "column", alignItems: "center" }}>
+                    <Typography variant="caption" color="textSecondary">Active Alerts:</Typography>
+                    <List dense>
+                        {symbolAlerts.map(alert => (
+                            <ListItem key={alert.id}>
+                                <ListItemText primary={`${alert.type === "above" ? "▲ Above" : "▼ Below"} ${alert.currency}${Number(alert.threshold).toFixed(2)}`} />
+                                <ListItemSecondaryAction>
+                                    <IconButton edge="end" size="small" onClick={() => removeAlert(alert.id)}>
+                                        <DeleteIcon fontSize="small" />
+                                    </IconButton>
+                                </ListItemSecondaryAction>
+                            </ListItem>
+                        ))}
+                    </List>
+                </Box>
+            )}
 
             <Box 
                 sx={{
@@ -278,6 +338,13 @@ export default function StockPage() {
                 </Box>
             </Box>
         </Box>
+        <Snackbar
+            open={snackOpen}
+            autoHideDuration={3000}
+            onClose={() => setSnackOpen(false)}
+            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+            message={snackMessage}
+        />
         </Box>
     )
 }

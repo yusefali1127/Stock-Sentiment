@@ -13,7 +13,7 @@ import { useState, useEffect } from 'react';
 import { set } from 'date-fns';
 
 
-export default function SearchBar({ placeholder = "Enter ticker..." }) {
+export default function SearchBar({ placeholder = "Enter ticker...", onSelect }) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [results, setResults] = useState([]);
@@ -49,7 +49,14 @@ export default function SearchBar({ placeholder = "Enter ticker..." }) {
 
     // Navigate to stock page on result click
     const handleStockClick = (stock) => {
-        navigate(`/stock/${stock.symbol}`);
+        // If onSelect is provided, call it instead of navigating
+        if (onSelect) {
+            onSelect(stock);
+            setQuery(''); // Clear search input after selection
+            setResults([]); // Clear results after selection
+        } else {
+            navigate(`/stock/${stock.symbol}`);
+        }
     };
 
     // Debounce search input 

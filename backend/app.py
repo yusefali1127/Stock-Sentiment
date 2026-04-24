@@ -51,7 +51,7 @@ def get_stock_data(symbol):
     # Map period to appropriate interval for historical data
     interval_map = {
         "1d": "5m",     # 1 day = 5 minute intervals
-        "1wk": "30m",   # 1 week = 30 minute intervals
+        "1wk": "5m",   # 1 week = 5 minute intervals
         "1mo": "1d",    # 1 month = 1 day intervals
         "3mo": "1d",    # 3 months = 1 day intervals
         "1y": "1wk",    # 1 year = 1 week intervals
@@ -71,7 +71,7 @@ def get_stock_data(symbol):
         stock_name = get_stock_name(symbol, info)
 
         blacklisted_domains = [
-            "pypi.org", "github.com", "Sdomi.pl", "Slickdeals.net"
+            "pypi.org", "github.com", "Sdomi.pl", "Slickdeals.net", "Dealnews.com"
         ]
 
         params = {
@@ -79,7 +79,7 @@ def get_stock_data(symbol):
             "language": "en",
             "searchIn": "title,description",
             "sortBy": "publishedAt",
-            "pageSize": 5,
+            "pageSize": 20,
             "excludeDomains": ",".join(blacklisted_domains),
             "apiKey": news_key,
         }
@@ -140,7 +140,20 @@ def get_stock_name(symbol, info):
     
     return clean_name if clean_name else short_name
 
+# Endpoint to get current stock price
+@app.route('/api/price/<symbol>')
+def get_current_price(symbol):
+    try:
+        stock = yf.Ticker(symbol)
+        info = stock.info
+        price = info.get('currentPrice')
+        if price is None:
+            return jsonify({"error": "Price data not available"}), 404
+        return jsonify({"symbol": symbol, "price": price}), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
+# Sentiment analysis endpoint (takes list of articles and returns sentiment scores)
 @app.route('/api/sentiment', methods=["POST"])
 def sentiment():
     data = request.get_json(force=True) or {}

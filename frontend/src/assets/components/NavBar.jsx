@@ -18,10 +18,19 @@ export default function NavBar({ mode, toggleMode }) {
                     component={RouterLink}
                     to="/favourites"
                     startIcon={<StarIcon />}
+                    sx={{ textTransform: "none", fontSize: "1.1rem" }}
                 >
                     Favourites
                 </Button>
-                <Stack direction="row" alignItems="center" spacing={0.5} sx={{ mr: 1 }}>
+                <Button
+                    color="inherit"
+                    component={RouterLink}
+                    to="/comparison"
+                    sx={{ textTransform: "none", fontSize: "1.1rem" }}
+                >
+                    Comparison
+                </Button>
+                <Stack direction="row" alignItems="center" spacing={0.5} sx={{ ml: "auto", mr: 1 }}>
                     <Brightness7Icon fontSize="small" />
                     <Switch
                         checked={mode === "dark"}

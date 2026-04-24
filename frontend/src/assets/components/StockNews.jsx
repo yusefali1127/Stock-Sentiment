@@ -37,9 +37,9 @@ export default function StockNews({ news, sentimentResult }) {
                                         <Typography
                                             component="span"
                                             sx={{ color: sentimentColour, fontWeight: "600" }}>
-                                                {` (${score.toFixed(2)}) `}
+                                                {` (${score.toFixed(2)}) | `}
                                         </Typography>)}
-                                     | {article.title}
+                                     {article.title}
                                 </Typography>
                             </Link>
 
