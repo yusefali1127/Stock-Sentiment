@@ -68,7 +68,8 @@ def get_stock_data(symbol):
         stock_name = get_stock_name(symbol, info)
 
         blacklisted_domains = [
-            "pypi.org", "github.com", "Sdomi.pl", "Slickdeals.net", "Dealnews.com"
+            "pypi.org", "github.com", "Sdomi.pl", "Slickdeals.net", "Dealnews.com", "Prtimes.jp", "Livedoor.jp", "Livedoor.biz", "Blog.jp",
+            "Fc2.com", "Rlsbb.to"
         ]
 
         params = {
@@ -76,7 +77,7 @@ def get_stock_data(symbol):
             "language": "en",
             "searchIn": "title,description",
             "sortBy": "publishedAt",
-            "pageSize": 20,
+            "pageSize": 100,
             "excludeDomains": ",".join(blacklisted_domains),
             "apiKey": news_key,
         }
@@ -94,6 +95,11 @@ def get_stock_data(symbol):
                 'volume': row['Volume']
             })
 
+        website = info.get("website", "")
+        # Extract domain for logo fetching
+        domain = website.replace("https://", "").replace("http://", "").replace("www.", "").split("/")[0]
+        logo = f"https://img.logo.dev/{domain}?token={os.getenv('LOGOAPI_KEY')}" if domain else None
+
         return jsonify({
             'results': [{
                 'symbol': info.get('symbol'),
@@ -104,7 +110,7 @@ def get_stock_data(symbol):
                 'exchange': info.get('exchange'),
                 'currency': info.get('currency'),
                 'change': info.get('regularMarketChangePercent'),
-                'logo': info.get('logo_url'),
+                'logo': logo,
                 'priceHistory': price_history,
                 'news': news_data
             }]

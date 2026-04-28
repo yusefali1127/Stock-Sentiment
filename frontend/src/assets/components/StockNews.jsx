@@ -1,5 +1,5 @@
 
-import { Box, Paper, Card, CardContent, Typography, Link, IconButton, Tooltip } from '@mui/material';
+import { Box, Paper, Card, CardContent, Typography, Link, IconButton, Tooltip, Select, FormControl, InputLabel, MenuItem } from '@mui/material';
 import DoDisturbIcon from '@mui/icons-material/DoDisturb';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useState } from 'react';
@@ -13,9 +13,11 @@ const getDomain = (url) => {
     }
 }
 
-export default function StockNews({ news, sentimentResult, blacklist = [], onBlacklist }) {
+export default function StockNews({ news, sentimentResult, blacklist = [], onBlacklist, onCountChange }) {
     // Track removed articles
     const [removed, setRemoved] = useState(new Set());
+    const [shownNewsCount, setShownNewsCount] = useState(20); // Initial number of shown articles
+
 
     if (!news || news.length === 0) {
         return <Typography variant="body1">No news available.</Typography>;
@@ -25,15 +27,40 @@ export default function StockNews({ news, sentimentResult, blacklist = [], onBla
     const filteredArticles = news.filter(article => {
         const domain = getDomain(article.url);
         return domain ? !blacklist.includes(domain) : true; // If domain can't be extracted, show the article
-    });
+    }).filter(article => !removed.has(article.url)); // Filter out deleted articles
+
+    // Slice filtered articles before rendering
+    const displayedArticles = filteredArticles.slice(0, shownNewsCount);
 
     if (filteredArticles.length === 0) {
         return <Typography variant="body1">No news available.</Typography>
     }
 
     return (
+        <>
+            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2 }}>
+                <Box sx={{ flex: 1 }} /> {/* Spacer to keep typography centred */}
+                <Typography variant="h6" gutterBottom>
+                    Latest News
+                </Typography>
+                <Box sx={{ flex: 1, display: "flex", justifyContent: "flex-end" }}>
+                    <FormControl size="small" sx={{ mb: 1, minWidth: 120 }}>
+                        <InputLabel>Articles to display</InputLabel>
+                        <Select value={shownNewsCount} label="Articles to display" onChange={((e) => {
+                            setShownNewsCount(e.target.value);
+                            if (onCountChange) onCountChange(); // Call the callback when changing article count
+                        })}>
+                            <MenuItem value={5}>5</MenuItem>
+                            <MenuItem value={10}>10</MenuItem>
+                            <MenuItem value={20}>20</MenuItem>
+                            <MenuItem value={50}>50</MenuItem>
+                            <MenuItem value={100}>100</MenuItem>
+                        </Select>
+                    </FormControl>
+                </Box>
+            </Box>
         <Box sx={{ maxHeight: "600px", overflowX: "hidden", overflowY: "auto" }}>
-            {filteredArticles.map((article, index) => {
+            {displayedArticles.map((article, index) => {
                 const score = article?.url ? sentimentResult?.get(article.url) : undefined;
                 const domain = getDomain(article.url);
 
@@ -96,5 +123,6 @@ export default function StockNews({ news, sentimentResult, blacklist = [], onBla
                 );
             })}
         </Box>
+        </>
     )
 }

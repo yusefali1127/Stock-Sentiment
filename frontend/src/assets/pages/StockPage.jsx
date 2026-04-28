@@ -208,13 +208,13 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
         <SearchBar />
         <Box sx={{ mb: 2, textAlign: "center" }}>
             <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1, mb: 1 }}>
-                <Typography variant="h4" component="h1" gutterBottom>
+                <img src={stockInfo?.logo} alt={`${symbol} logo`} style={{ height: 50, display: stockInfo?.logo ? "block" : "none" }} onError={(e) => { e.target.style.display = "none"; }} />
+                <Typography variant="h4" component="h1" >
                     {stockInfo?.name} ({symbol})
                 </Typography>
                 {stockInfo && (
                     <Tooltip title={isFavourite(symbol) ? "Remove from favourites" : "Add to favourites"}>
                         <IconButton
-                            sx={{ mb: 1.5 }}
                             onClick={() => toggle({
                                 symbol: stockInfo.symbol || symbol,
                                 name: stockInfo.name,
@@ -337,10 +337,13 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
                         minWidth: 0,
                     }}>
                     <Paper elevation={3} sx={{ p: 2, minWidth: 0 }}>
-                        <Typography variant="h6" gutterBottom>
-                            Latest News
-                        </Typography>
-                        <StockNews news={stockInfo?.news?.articles} sentimentResult={renderSentimentResult} blacklist={blacklist} onBlacklist={addToBlacklist}/>
+                        <StockNews
+                            news={stockInfo?.news?.articles} 
+                            sentimentResult={renderSentimentResult} 
+                            blacklist={blacklist} 
+                            onBlacklist={addToBlacklist}
+                            onCountChange = {() => setSentimentResult(null)} // Clear sentiment result when changing article count
+                            />
                     </Paper>
                 </Box>
             </Box>

@@ -16,6 +16,18 @@ export default function FavouritesCard({ stock }) {
     const navigate = useNavigate();
     const currencySymbol = currencySymbols[stock.currency] || stock.currency || "";
 
+    // Selection of avatar background colours
+    const avatarColours = [
+        "#1976d2", "#9c27b0", "#d32f2f", "#00796b", "#f57c00",
+        "#303f9f", "#c2185b", "#7b1fa2", "#512da8", "#303f9f",
+    ];
+
+    // Adds up ASCII values of symbol characters to have a fixed value ensuring they always have the same colour
+    const getAvatarColour = (symbol) => {
+        const index = [...symbol].reduce((acc, char) => acc + char.charCodeAt(0), 0);
+        return avatarColours[index % avatarColours.length];
+    }
+
     return (
         <Card sx={{ width: 150, height: 150 }}>
             <CardActionArea
@@ -41,7 +53,7 @@ export default function FavouritesCard({ stock }) {
                         />
                     ) : (
                         // First letter of symbol if logo is missing
-                        <Avatar sx={{ width: 36, height: 36, bgcolor: "primary.main" }}>
+                        <Avatar sx={{ width: 36, height: 36, bgcolor: getAvatarColour(stock.symbol) }}>
                             {stock.symbol.slice(0, 1).toUpperCase()} 
                         </Avatar>
                     )}

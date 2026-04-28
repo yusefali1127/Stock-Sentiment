@@ -8,9 +8,10 @@ import { Link as RouterLink } from "react-router-dom";
 
 export default function NavBar({ mode, toggleMode }) {
     return (
-        <AppBar position="sticky">
-            <Toolbar>
-                <Typography variant="h6" component={RouterLink} to="/" sx={{ textDecoration: "none", color: "inherit", textAlign: "center" }}>
+        <AppBar position="sticky" >
+            <Toolbar sx={{ gap: 3 }}>
+                <Typography variant="h6" component={RouterLink} to="/" sx={{ textDecoration: "none", color: "inherit", textAlign: "center", display: "flex", alignItems: "center", gap: 1 }}>
+                    <img src="/Logo.png" alt="S&S Logo" style={{ height: 36 }} />
                     Stock & Sentiment
                 </Typography>
                 <Button

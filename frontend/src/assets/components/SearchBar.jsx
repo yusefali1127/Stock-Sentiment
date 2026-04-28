@@ -55,6 +55,8 @@ export default function SearchBar({ placeholder = "Enter ticker...", onSelect })
             setQuery(''); // Clear search input after selection
             setResults([]); // Clear results after selection
         } else {
+            setQuery(''); // Clear search input after selection
+            setResults([]); // Clear results after selection
             navigate(`/stock/${stock.symbol}`);
         }
     };
