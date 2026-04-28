@@ -11,6 +11,7 @@ import StockNews from '../components/StockNews';
 import { useFavourites } from "../hooks/useFavourites";
 import { useRecentlyViewed } from "../hooks/useRecentlyViewed";
 import { useAlerts } from '../hooks/useAlerts';
+import { useBlacklist } from '../hooks/useBlacklist';
 import { set } from 'date-fns';
 
 export default function StockPage({ alerts, addAlert, removeAlert }) {
@@ -29,6 +30,7 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
     const [snackOpen, setSnackOpen] = useState(false); // Snackbar state for alert notifications
     const [snackMessage, setSnackMessage] = useState(""); // Snackbar message state
     const [alertThreshold, setAlertThreshold] = useState("");
+    const { blacklist, addToBlacklist } = useBlacklist();
     const periods = ['1d', '1wk', '1mo', '3mo', '1y', 'max'];
 
     useEffect(() => {
@@ -93,6 +95,7 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
         return symbols[currencyCode] || currencyCode;
     }
 
+    // Send articles to backend for sentiment analysis
     const runSentiment = async () => {
         const articles = stockInfo?.news?.articles || [];
         setSentimentLoading(true);
@@ -114,6 +117,7 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
                 setSentimentLoading(false);
             }
     };
+
  
     // Map sentiment result to article
     const renderSentimentResult = React.useMemo(()=> {
@@ -140,9 +144,10 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
             return period === "1d" ? iso.slice(0, 13) : iso.slice(0, 10); // 1d = group by hour, longer = group by day 
         };
 
+        // Group articles into buckets by time/date
         const buckets = new Map();
         for (const article of articles) {
-            const url = article?.url;
+            const url = article?.url; 
             const publishedAt = article?.publishedAt;
             if (!url || !publishedAt) continue; // Skip if missing data
 
@@ -238,8 +243,8 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
                         color="success" 
                         sx={{ mt: 2, mb: 2 }} 
                         onClick={runSentiment} 
-                        // Disable button while loading or if result already exists
-                        disabled={sentimentLoading || Boolean(sentimentResult)}
+                        // Disable button while loading or if result already exists or if there are no articles
+                        disabled={sentimentLoading || Boolean(sentimentResult) || !(stockInfo?.news?.articles?.length > 0)}
                     >
                         Run Sentiment Analysis
                     </Button>
@@ -335,7 +340,7 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
                         <Typography variant="h6" gutterBottom>
                             Latest News
                         </Typography>
-                        <StockNews news={stockInfo?.news?.articles} sentimentResult={renderSentimentResult}/>
+                        <StockNews news={stockInfo?.news?.articles} sentimentResult={renderSentimentResult} blacklist={blacklist} onBlacklist={addToBlacklist}/>
                     </Paper>
                 </Box>
             </Box>

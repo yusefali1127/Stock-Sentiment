@@ -1,16 +1,41 @@
 
-import { Box, Paper, Card, CardContent, Typography, Link } from '@mui/material';
+import { Box, Paper, Card, CardContent, Typography, Link, IconButton, Tooltip } from '@mui/material';
+import DoDisturbIcon from '@mui/icons-material/DoDisturb';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { useState } from 'react';
 
+const getDomain = (url) => {
+    try {
+        // Regex to extract domain from URL
+        return new URL(url).hostname.replace(/^www\./, '');
+    } catch {
+        return null;
+    }
+}
 
-export default function StockNews({ news, sentimentResult }) {
+export default function StockNews({ news, sentimentResult, blacklist = [], onBlacklist }) {
+    // Track removed articles
+    const [removed, setRemoved] = useState(new Set());
+
     if (!news || news.length === 0) {
         return <Typography variant="body1">No news available.</Typography>;
     }
 
+    // Filter out articles from blacklisted domains
+    const filteredArticles = news.filter(article => {
+        const domain = getDomain(article.url);
+        return domain ? !blacklist.includes(domain) : true; // If domain can't be extracted, show the article
+    });
+
+    if (filteredArticles.length === 0) {
+        return <Typography variant="body1">No news available.</Typography>
+    }
+
     return (
         <Box sx={{ maxHeight: "600px", overflowX: "hidden", overflowY: "auto" }}>
-            {news.map((article, index) => {
+            {filteredArticles.map((article, index) => {
                 const score = article?.url ? sentimentResult?.get(article.url) : undefined;
+                const domain = getDomain(article.url);
 
 
                 // Set colour of sentiment score
@@ -46,7 +71,18 @@ export default function StockNews({ news, sentimentResult }) {
                             <Typography variant="body2" sx={{ mb: 1.5, wordBreak: "break-word", overflowWrap: "break-word" }}>
                                 {article.description}
                             </Typography>
-
+                            <Tooltip title="Remove article">
+                                <IconButton size="small" onClick={() => setRemoved(prev => new Set([...prev, article.url]))}>
+                                    <DeleteIcon fontSize="small" />
+                                </IconButton>
+                            </Tooltip>
+                            {domain && onBlacklist && (
+                                <Tooltip title={`Blacklist all news from ${domain}`}>
+                                    <IconButton sx={{ mr: 1 }} size="small" onClick={() => onBlacklist(domain)}>
+                                        <DoDisturbIcon fontSize="small" />
+                                    </IconButton>
+                                </Tooltip>
+                            )}
                             <Typography variant="caption" color="text.secondary">
                                 {article.source?.name} - {new Date(article.publishedAt).toLocaleDateString("en-US", {
                                     year: "numeric",

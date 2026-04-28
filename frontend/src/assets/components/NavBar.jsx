@@ -29,6 +29,14 @@ export default function NavBar({ mode, toggleMode }) {
                 >
                     Comparison
                 </Button>
+                <Button
+                    color="inherit"
+                    component={RouterLink}
+                    to="/custom-url"
+                    sx={{ textTransform: "none", fontSize: "1.1rem" }}
+                >
+                    Custom URL
+                </Button>
                 <Stack direction="row" alignItems="center" spacing={0.5} sx={{ ml: "auto", mr: 1 }}>
                     <Brightness7Icon fontSize="small" />
                     <Switch

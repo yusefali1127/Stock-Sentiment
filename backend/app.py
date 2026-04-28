@@ -6,6 +6,8 @@ from flask import Flask, request,  jsonify
 from flask_cors import CORS
 import yfinance as yf # For stock data
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer # Sentiment analysis model
+from bs4 import BeautifulSoup # For web scraping 
+from urllib.parse import urlparse # For parsing URLs
 load_dotenv() # Load environment variables from .env file
 
 news_key = os.getenv("NEWSAPI_KEY")
@@ -192,6 +194,81 @@ def sentiment():
         "articles": scored
         }
     )
+
+@app.route("/api/sentiment/url", methods=["POST"])
+def sentiment_url():
+    data = request.get_json(force=True) or {}
+
+    # Get URL or array of URLs
+    urls_input = data.get("urls") or ([data.get("url")] if data.get("url") else [])
+    urls = [u.strip() for u in urls_input if u and u.strip()] # Clean and validate URLs
+
+    # Return error if no valid URLs provided
+    if not urls:
+        return jsonify({"error": "No valid URL provided."}), 400
+    
+    compounds = []
+    results = []
+
+    for url in urls:
+        # Validate URL and prevent SSRF
+        parsed = urlparse(url)
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+            results.append({"url": url, "error": "Invalid URL."})
+            continue
+        try:
+            response = requests.get(url, timeout=5, headers={"User-Agent": "Mozilla/5.0"}) # Fetch page content
+            response.raise_for_status() # Raise error for bad status codes
+        except requests.RequestException as e:
+            results.append({"url": url, "error": f"Failed to fetch URL: {str(e)}"})
+            continue
         
+        soup = BeautifulSoup(response.text, "html.parser") # Parse the HTML
+        title_tag = soup.find("title")
+        title = title_tag.get_text(strip=True) if title_tag else "" # Extract title from HTML title tag
+
+        # Try to find description in meta tags if available
+        description_tag = (
+            soup.find("meta", attrs={"property": "og:description"}) or
+            soup.find("meta", attrs={"name": "description"}) or
+            soup.find("meta", attrs={"name": "twitter:description"})
+        )
+        # # Extract description from meta tags
+        description = description_tag["content"].strip() if description_tag and description_tag.get("content") else "" 
+            
+        # If no description found, fall back to title only
+        text = f"{title}. {description}".strip()
+
+        if not text:
+            results.append({"url": url, "error": "Could not extract text from URL."})
+            continue
+        
+        # Run sentiment analysis on extracted text
+        score = analyser.polarity_scores(text)
+        compound = float(score.get("compound", 0))
+        compounds.append(compound) # Add compound score to list
+        direction = "positive" if compound >= 0.05 else "negative" if compound <= -0.05 else "neutral"
+
+        # Add results
+        results.append({
+            "title": title,
+            "description": description,
+            "url": url,
+            "score": score,
+            "compound": compound,
+            "direction": direction
+        })
+    
+    overall = sum(compounds) / len(compounds) if compounds else 0
+    overall_direction = "positive" if overall >= 0.05 else "negative" if overall <= -0.05 else "neutral"
+    return jsonify({
+        "results": results,
+        "overallSentiment": overall,
+        "direction": overall_direction
+    }), 200
+ 
+    
+
+
 if __name__ == '__main__':
     app.run(debug=True)

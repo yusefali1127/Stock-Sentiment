@@ -10,6 +10,7 @@ import NavBar from './assets/components/NavBar';
 import FavouritesPage from './assets/pages/FavouritesPage';
 import ComparisonPage from './assets/pages/ComparisonPage'
 import { useAlerts } from './assets/hooks/useAlerts';
+import CustomUrlPage from './assets/pages/CustomUrlPage'
 
 const darkTheme = createTheme({
   palette: {
@@ -43,6 +44,7 @@ function App() {
           <Route path="/stock/:symbol" element={<StockPage alerts={alerts} addAlert={addAlert} removeAlert={removeAlert} />} />
           <Route path="/favourites" element={<FavouritesPage />} />
           <Route path="/comparison" element={<ComparisonPage />} />
+          <Route path="/custom-url" element={<CustomUrlPage />} />
         </Routes>
       </BrowserRouter>
     </ThemeProvider>
