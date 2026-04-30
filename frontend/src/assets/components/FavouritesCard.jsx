@@ -1,6 +1,8 @@
 import React from 'react';
-import { Card, CardContent, CardActionArea, Avatar, Box, Typography, IconButton } from '@mui/material';
+import { Card, CardContent, CardActionArea, Avatar, Box, Typography, IconButton, Tooltip } from '@mui/material';
 import StarIcon from '@mui/icons-material/Star';
+import StarBorderIcon from '@mui/icons-material/StarBorder';
+import { useFavourites } from "../hooks/useFavourites";
 import { useNavigate } from 'react-router-dom';
 
 // Mapping of currency codes to symbols
@@ -14,6 +16,7 @@ const currencySymbols = {
 
 export default function FavouritesCard({ stock }) {
     const navigate = useNavigate();
+    const { toggle, isFavourite } = useFavourites();
     const currencySymbol = currencySymbols[stock.currency] || stock.currency || "";
 
     // Selection of avatar background colours
@@ -29,7 +32,7 @@ export default function FavouritesCard({ stock }) {
     }
 
     return (
-        <Card sx={{ width: 150, height: 150 }}>
+        <Card sx={{ width: 150, height: 150, position: "relative" }}>
             <CardActionArea
                 sx={{ height: "100%" }}
                 onClick={() => navigate(`/stock/${stock.symbol}`)}
@@ -74,6 +77,16 @@ export default function FavouritesCard({ stock }) {
                     </Typography>
                 </CardContent>
             </CardActionArea>
+            <Tooltip title={isFavourite(stock.symbol) ? "Remove from favourites" : "Add to favourites"}>
+                <IconButton
+                    size="small"
+                    onClick={() => toggle(stock)}
+                    color={isFavourite(stock.symbol) ? "warning" : "default"}
+                    sx={{ position: "absolute", top: 2, right: 2 }}
+                >
+                    {isFavourite(stock.symbol) ? <StarIcon fontSize="small" /> : <StarBorderIcon fontSize="small" />}
+                </IconButton>
+            </Tooltip>
         </Card>
     )
 }

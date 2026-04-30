@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 
 const KEY = 'recentlyViewed';
-const LIMIT = 5; // Number of items to see
+const LIMIT = 8; // Number of items to see
 
 // Read from localStorage
 const read = () => {

@@ -65,6 +65,7 @@ export function useAlerts() {
                         // Persist fired state to localStorage preventing duplicates
                         const updated = read().map(a => a.id === alert.id ? { ...a, fired: true } : a);
                         localStorage.setItem(KEY, JSON.stringify(updated)); // Update alert as fired
+                        setAlerts(updated); // Update state upon firing
                         // Show notification alert
                         try {
                             new Notification(`${alert.symbol} Price Alert`, {

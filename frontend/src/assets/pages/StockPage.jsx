@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
-import { Grid, Box, Paper, Typography, Tabs, Tab, Alert, Button, List, ListItem, ListItemText, ListItemSecondaryAction, IconButton, Tooltip, TextField, InputLabel, FormControl, MenuItem, Snackbar } from '@mui/material';
+import { Grid, Box, Paper, Typography, Tabs, Tab, Alert, Chip, Button, List, ListItem, ListItemText, ListItemSecondaryAction, IconButton, Tooltip, TextField, InputLabel, FormControl, MenuItem, Snackbar } from '@mui/material';
 import StarIcon from '@mui/icons-material/Star';
 import DeleteIcon from '@mui/icons-material/Delete';
 import StarBorderIcon from '@mui/icons-material/StarBorder';
@@ -82,6 +82,7 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
         }
     }, [stockInfo])
 
+    // Convert code to symbol
     const getCurrencySymbol = (currencyCode) => {
         // Add more symbols if needed
         const symbols = {
@@ -235,6 +236,12 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
                     <Typography variant="h6">
                         Current Price: {getCurrencySymbol(stockInfo.currency)}{stockInfo.currentPrice?.toFixed(2)}
                     </Typography>
+                    {/* Only show change percent if valid number */}
+                    {typeof stockInfo.changePercent === "number" && (
+                        <Typography variant="body1" color={stockInfo.changePercent >= 0 ? "success.main" : "error.main"}>
+                            {stockInfo.changePercent >= 0 ? "▲" : "▼"} {stockInfo.changePercent.toFixed(2)}%
+                        </Typography>
+                    )}
                     <Typography variant="body2" color="textSecondary">
                         Exchange: {stockInfo.exchange} | Currency: {stockInfo.currency}
                     </Typography>
@@ -283,8 +290,13 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
                     <Typography variant="caption" color="textSecondary">Active Alerts:</Typography>
                     <List dense>
                         {symbolAlerts.map(alert => (
-                            <ListItem key={alert.id}>
-                                <ListItemText primary={`${alert.type === "above" ? "▲ Above" : "▼ Below"} ${alert.currency}${Number(alert.threshold).toFixed(2)}`} />
+                            <ListItem key={alert.id} sx={{ opacity: alert.fired ? 0.5 : 1}}>
+                                <ListItemText primary={
+                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                                        <span>{alert.type === "above" ? "▲ Above" : "▼ Below"} {alert.currency}{Number(alert.threshold).toFixed(2)}</span>
+                                         {alert.fired && <Chip label="Reached" size="small" color="error" /> /* Show chip if alert has been hit */}
+                                    </Box>
+                                } />
                                 <ListItemSecondaryAction>
                                     <IconButton edge="end" size="small" onClick={() => removeAlert(alert.id)}>
                                         <DeleteIcon fontSize="small" />
@@ -299,13 +311,13 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
             <Box 
                 sx={{
                     display: 'flex',
-                    flexDirection: { xs: "column", md: "row" },
+                    flexDirection: { xs: "column", lg: "row" },
                     gap: 2,
                     alignItems: "stretch",
                     width: "100%",
                 }}>
 
-                <Box sx={{ flex: "1 1 auto", minWidth: 0}}>
+                <Box sx={{ flex: "1 1 auto", minWidth: 500}}>
                     <Tabs variant="fullWidth" sx={{ mb: 2 }} value={period} onChange={(e, newValue) => setPeriod(newValue)}>
                         {periods.map(p => (
                             <Tab key={p} label={p.toUpperCase()} value={p} />
@@ -323,6 +335,7 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
                                 symbol={symbol}
                                 period={period}
                                 sentimentArrows={sentimentArrows}
+                                currency={getCurrencySymbol(stockInfo.currency)}
                             />
                         </Paper>
                     )}
@@ -334,7 +347,7 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
                         width: { md: 900 },
                         maxWidth: { md: 900 },
                         minWidth: { md: 280 },
-                        minWidth: 0,
+                        minWidth: 280,
                     }}>
                     <Paper elevation={3} sx={{ p: 2, minWidth: 0 }}>
                         <StockNews

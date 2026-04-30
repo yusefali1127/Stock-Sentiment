@@ -13,12 +13,13 @@ import { useState, useEffect } from 'react';
 import { set } from 'date-fns';
 
 
-export default function SearchBar({ placeholder = "Enter ticker...", onSelect }) {
+export default function SearchBar({ placeholder = "Enter stock name or ticker...", onSelect }) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [results, setResults] = useState([]);
     const [query, setQuery] = useState('');
     const navigate = useNavigate(); // Hook for URL navigation
+    const [activeIndex, setActiveIndex] = useState(-1); // Track for keyboard navigation
 
     const search = async (query) => {
         const trimmedQuery = (query ?? "").trim();
@@ -70,7 +71,27 @@ export default function SearchBar({ placeholder = "Enter ticker...", onSelect })
         return () => clearTimeout(timeout); 
     }, [query]);
 
-    // {error && <Alert sx={{ paddingTop: 0 }} color="error">{error}</Alert>} put this above the List component 
+    useEffect(() => {
+        setActiveIndex(-1); // Reset active index when results change
+    }, [results]);
+
+    // Handle keyboard navigation for search results
+    const handleKeyDown = (e) => {
+        if (results.length === 0) return;
+        if (e.key === "ArrowDown") {
+            e.preventDefault();
+            setActiveIndex(prev => Math.min(prev + 1, results.length - 1)); // Go down on list
+        } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            setActiveIndex(prev => Math.max(prev - 1, -1)); // Go up on list
+        } else if (e.key === "Enter") {
+            e.preventDefault();
+            const target = activeIndex >= 0 ? results[activeIndex] : results[0]; // Select active or first result
+            if (target) {
+                handleStockClick(target);
+            }
+        }
+    };
 
     return (
         <>
@@ -79,6 +100,7 @@ export default function SearchBar({ placeholder = "Enter ticker...", onSelect })
                     placeholder={placeholder}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
+                    onKeyDown={handleKeyDown}
                     InputProps={{
                         endAdornment: (
                             <InputAdornment position="end">
@@ -91,11 +113,16 @@ export default function SearchBar({ placeholder = "Enter ticker...", onSelect })
                 />
             <Box sx={{ mt: 2 }}>
                     {loading && <Typography>Loading...</Typography>}
-                    
+                    {error && <Typography color="error">{error}</Typography>}
 
                     <List>
-                        {results.map((res) => (
-                            <ListItemButton onClick={() => handleStockClick(res)} key = {`${res.symbol}-${res.exchange || ""}`}>
+                        {results.map((res, index) => (
+                            <ListItemButton 
+                                onClick={() => handleStockClick(res)} 
+                                key = {`${res.symbol}-${res.exchange || ""}`}
+                                selected={index === activeIndex} // Highlight active item
+                                onMouseEnter={() => setActiveIndex(index)} // Set active index on hover
+                            >
                                 <ListItemText primary={`${res.shortName} (${res.symbol})`} secondary={res.exchange} />
                             </ListItemButton>
                         ))}

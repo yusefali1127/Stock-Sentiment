@@ -3,7 +3,7 @@ import ComparisonChart from "../components/ComparisonChart";
 import { Box, Chip, Typography, Tabs, Tab, Paper, Alert } from "@mui/material";
 import SearchBar from "../components/SearchBar";
 
-const MAX_STOCKS = 3;
+const MAX_STOCKS = 4;
 const periods = ["1d", "1wk", "1mo", "3mo", "1y", "max"];
 
 export default function ComparisonPage() {

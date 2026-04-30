@@ -137,7 +137,7 @@ const sentimentPlugin = {
     }
 }
 
-export default function StockChart({ priceHistory, stockName, symbol, period, sentimentArrows = [] }) {
+export default function StockChart({ priceHistory, stockName, symbol, period, sentimentArrows = [], currency = "$" }) {
     // If priceHistory is null or empty, display message 
     if (!priceHistory || priceHistory.length === 0) {
         return <Typography variant="body1">No data available for the selected period.</Typography>;
@@ -184,7 +184,7 @@ export default function StockChart({ priceHistory, stockName, symbol, period, se
             },
             tooltip: {
                 callbacks: {
-                    label: (context) => `$${context.parsed.y.toFixed(2)}` // Format tooltip to show price with 2 decimal places
+                    label: (context) => `${currency}${context.parsed.y.toFixed(2)}` // Format tooltip to show price with 2 decimal places
                 }
             },
             // Pass sentiment markers to the plugin
@@ -207,7 +207,7 @@ export default function StockChart({ priceHistory, stockName, symbol, period, se
             y: {
                 beginAtZero: false,
                 ticks: {
-                    callback: (value) => `$${value.toFixed(2)}` // Format y-axis ticks as currency
+                    callback: (value) => `${currency}${value.toFixed(2)}` // Format y-axis ticks as currency
                 }
             }
         }

@@ -17,7 +17,7 @@ export default function HomePage() {
     const { recentlyViewed } = useRecentlyViewed();
 
     return (
-        <Box sx={{ width: "100%", maxWidth: "none", mx: 0, mt: 4, px: { xs: 1, sm: 2 } }}>
+        <Box sx={{ width: "100%", maxWidth: "1500px", mx: "auto", mt: 4, px: { xs: 1, sm: 2 } }}>
             <Typography variant="h4" component="h1" gutterBottom>
                 Stock Search
             </Typography>
@@ -26,7 +26,7 @@ export default function HomePage() {
 
             {favourites.length > 0 && (
                 <Box sx={{ mt: 4 }}>
-                    <Typography variant="h5" gutterBottom>
+                    <Typography textAlign="left" variant="h5" gutterBottom>
                         Your Favourites
                     </Typography>
                     <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
@@ -39,7 +39,7 @@ export default function HomePage() {
 
             {recentlyViewed.length > 0 && (
                 <Box sx={{ mt: 4 }}>
-                    <Typography variant="h5" gutterBottom>
+                    <Typography textAlign="left" variant="h5" gutterBottom>
                         Recently Viewed
                     </Typography>
                     <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
