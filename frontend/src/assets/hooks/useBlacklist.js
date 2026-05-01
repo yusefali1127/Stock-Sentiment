@@ -15,11 +15,12 @@ export function useBlacklist() {
 
     // Add domain to blacklist
     const addToBlacklist = useCallback((domain) => {
+        const normalisedDomain = domain.toLowerCase();
         setBlacklist(prev => {
             // Prevent duplicates
-            if (prev.includes(domain)) return prev;
+            if (prev.includes(normalisedDomain)) return prev;
             // Domains persist in localStorage
-            const next = [...prev, domain];
+            const next = [...prev, normalisedDomain];
             localStorage.setItem(KEY, JSON.stringify(next));
             return next;
         })

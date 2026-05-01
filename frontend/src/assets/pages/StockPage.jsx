@@ -12,7 +12,8 @@ import { useFavourites } from "../hooks/useFavourites";
 import { useRecentlyViewed } from "../hooks/useRecentlyViewed";
 import { useAlerts } from '../hooks/useAlerts';
 import { useBlacklist } from '../hooks/useBlacklist';
-import { set } from 'date-fns';
+import { getDomain } from '../components/StockNews';
+
 
 export default function StockPage({ alerts, addAlert, removeAlert }) {
     const { symbol } = useParams();
@@ -31,6 +32,8 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
     const [snackMessage, setSnackMessage] = useState(""); // Snackbar message state
     const [alertThreshold, setAlertThreshold] = useState("");
     const { blacklist, addToBlacklist } = useBlacklist();
+    const [shownNewsCount, setShownNewsCount] = useState(20); // Number of articles to show
+    const [removedUrls, setRemovedUrls] = useState(new Set()); // Track removed articles
     const periods = ['1d', '1wk', '1mo', '3mo', '1y', 'max'];
 
     useEffect(() => {
@@ -62,6 +65,7 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
 
     useEffect(() => {
         setSentimentResult(null); // Clear previous sentiment result when symbol changes
+        setRemovedUrls(new Set()); // Clear removed articles when changing stock
     }, [symbol]);
 
 
@@ -98,7 +102,11 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
 
     // Send articles to backend for sentiment analysis
     const runSentiment = async () => {
-        const articles = stockInfo?.news?.articles || [];
+        // Filter out blacklisted domains and removed articles
+        const articles = (stockInfo?.news?.articles || [])
+            .filter(a => !blacklist.includes(getDomain(a.url)))
+            .filter(a => !removedUrls.has(a.url))
+            .slice(0, shownNewsCount);
         setSentimentLoading(true);
         setSentimentError("");
 
@@ -135,8 +143,8 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
     const sentimentArrows = React.useMemo(() => {
         if (!sentimentResult) return [];
 
-        const articles = stockInfo?.news?.articles || [];
-        if (articles.length === 0) return [];
+        const visibleArticles = (stockInfo?.news?.articles || []).filter(a => !blacklist.includes(getDomain(a.url))).filter(a => !removedUrls.has(a.url)).slice(0, shownNewsCount);
+        if (visibleArticles.length === 0) return [];
 
         const bucketKey = (publishedAt) => {
             const date = new Date(publishedAt);
@@ -147,7 +155,7 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
 
         // Group articles into buckets by time/date
         const buckets = new Map();
-        for (const article of articles) {
+        for (const article of visibleArticles) {
             const url = article?.url; 
             const publishedAt = article?.publishedAt;
             if (!url || !publishedAt) continue; // Skip if missing data
@@ -172,7 +180,7 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
         return Array.from(buckets.values())
             .map((b) => ({ date: b.date, compound: b.sum / b.n }))
             .sort((a, b) => a.date - b.date); // Sort by date
-    }, [sentimentResult, stockInfo?.news?.articles, renderSentimentResult, period]);
+    }, [sentimentResult, stockInfo?.news?.articles, renderSentimentResult, period, blacklist, shownNewsCount, removedUrls]);
 
     // Get overall sentiment score
     const overall = sentimentResult?.overallSentiment
@@ -354,9 +362,12 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
                             news={stockInfo?.news?.articles} 
                             sentimentResult={renderSentimentResult} 
                             blacklist={blacklist} 
-                            onBlacklist={addToBlacklist}
-                            onCountChange = {() => setSentimentResult(null)} // Clear sentiment result when changing article count
-                            />
+                            onBlacklist={(domain) => { addToBlacklist(domain); setSentimentResult(null); }} // Clear sentiment result when blacklisting a domain
+                            onCountChange = {(count) => { setShownNewsCount(count); setSentimentResult(null); }} // Clear sentiment result when changing article count
+                            onArticleRemove={(url) => { setRemovedUrls(prev => new Set([...prev, url])); setSentimentResult(null); }} // Clear sentiment result when removing an article
+                            removedUrls={removedUrls}
+                            shownNewsCount={shownNewsCount}
+                        />
                     </Paper>
                 </Box>
             </Box>

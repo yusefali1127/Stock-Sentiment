@@ -4,19 +4,19 @@ import DoDisturbIcon from '@mui/icons-material/DoDisturb';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useState } from 'react';
 
-const getDomain = (url) => {
+export const getDomain = (url) => {
     try {
         // Regex to extract domain from URL
-        return new URL(url).hostname.replace(/^www\./, '');
+        return new URL(url).hostname.replace(/^www\./, '').toLowerCase();
     } catch {
         return null;
     }
 }
 
-export default function StockNews({ news, sentimentResult, blacklist = [], onBlacklist, onCountChange }) {
+export default function StockNews({ news, sentimentResult, blacklist = [], onBlacklist, onCountChange, onArticleRemove, shownNewsCount, removedUrls = new Set() }) {
     // Track removed articles
-    const [removed, setRemoved] = useState(new Set());
-    const [shownNewsCount, setShownNewsCount] = useState(20); // Initial number of shown articles
+    //const [removed, setRemoved] = useState(new Set());
+    // const [shownNewsCount, setShownNewsCount] = useState(20); // Initial number of shown articles
 
 
     if (!news || news.length === 0) {
@@ -27,7 +27,7 @@ export default function StockNews({ news, sentimentResult, blacklist = [], onBla
     const filteredArticles = news.filter(article => {
         const domain = getDomain(article.url);
         return domain ? !blacklist.includes(domain) : true; // If domain can't be extracted, show the article
-    }).filter(article => !removed.has(article.url)); // Filter out deleted articles
+    }).filter(article => !removedUrls.has(article.url)); // Filter out deleted articles
 
     // Slice filtered articles before rendering
     const displayedArticles = filteredArticles.slice(0, shownNewsCount);
@@ -47,8 +47,7 @@ export default function StockNews({ news, sentimentResult, blacklist = [], onBla
                     <FormControl size="small" sx={{ mb: 1, minWidth: 120 }}>
                         <InputLabel>Articles to display</InputLabel>
                         <Select value={shownNewsCount} label="Articles to display" onChange={((e) => {
-                            setShownNewsCount(e.target.value);
-                            if (onCountChange) onCountChange(); // Call the callback when changing article count
+                            if (onCountChange) onCountChange(e.target.value); // Call the callback when changing article count
                         })}>
                             <MenuItem value={5}>5</MenuItem>
                             <MenuItem value={10}>10</MenuItem>
@@ -99,7 +98,9 @@ export default function StockNews({ news, sentimentResult, blacklist = [], onBla
                                 {article.description}
                             </Typography>
                             <Tooltip title="Remove article">
-                                <IconButton size="small" onClick={() => setRemoved(prev => new Set([...prev, article.url]))}>
+                                <IconButton size="small" onClick={() => {
+                                    if (onArticleRemove) onArticleRemove(article.url);
+                                }}>
                                     <DeleteIcon fontSize="small" />
                                 </IconButton>
                             </Tooltip>
