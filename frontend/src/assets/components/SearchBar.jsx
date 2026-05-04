@@ -115,6 +115,11 @@ export default function SearchBar({ placeholder = "Enter stock name or ticker...
                     {loading && <Typography>Loading...</Typography>}
                     {error && <Typography color="error">{error}</Typography>}
 
+                    {/* Display error when no results found */}
+                    {!loading && !error && query.trim() && results.length === 0 && (
+                        <Typography color="textSecondary">No results found for "{query}"</Typography>
+                    )}
+
                     <List>
                         {results.map((res, index) => (
                             <ListItemButton 

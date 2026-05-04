@@ -1,5 +1,9 @@
 import { useState } from 'react'
-import { createTheme, ThemeProvider, CssBaseline } from '@mui/material'
+import { createTheme, ThemeProvider, CssBaseline, Dialog, Button, Typography } from '@mui/material'
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
 import './App.css'
@@ -33,8 +37,23 @@ function App() {
     })
   }
   const { alerts, addAlert, removeAlert } = useAlerts(); // Initialise alerts system
+  const [showDisclaimer, setShowDisclaimer] = useState(
+    () => !localStorage.getItem("disclaimerAccepted") // Show disclaimer if not accepted before
+  );
 
   return (
+    <>
+      <Dialog open={showDisclaimer}>
+        <DialogTitle>Disclaimer</DialogTitle>
+        <DialogContent>
+          <Typography>Please be aware that Stock & Sentiment is for informational purposes only and the sentiment analysis provided should not be considered financial advice.</Typography>
+        </DialogContent>
+      <DialogActions>
+        <Button onClick={() => { localStorage.setItem("disclaimerAccepted", "true"); setShowDisclaimer(false); }}>
+          I Understand
+        </Button>
+      </DialogActions>
+    </Dialog>
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <BrowserRouter>
@@ -48,6 +67,7 @@ function App() {
         </Routes>
       </BrowserRouter>
     </ThemeProvider>
+    </>
   )
 }
 

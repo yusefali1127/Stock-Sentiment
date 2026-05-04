@@ -335,6 +335,11 @@ export default function StockPage({ alerts, addAlert, removeAlert }) {
                     {loading && <Alert severity="info">Loading data...</Alert>}
                     {stockData?.error && <Alert severity="error">{stockData.error}</Alert>}
 
+                    {/* Changing timeframe doesn't work */}
+                    {!loading && !stockData?.error && stockInfo && isDataForCurrentPeriod && stockInfo?.priceHistory?.length === 0 && (
+                        <Alert severity="warning">No data available for the selected timeframe.</Alert>
+                    )}
+
                     {stockInfo?.priceHistory && isDataForCurrentPeriod && (
                         <Paper elevation={3} sx={{ p: 2, mb: 2, minWidth: 0 }}>
                             <StockChart

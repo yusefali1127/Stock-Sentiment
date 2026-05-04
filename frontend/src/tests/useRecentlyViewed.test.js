@@ -19,11 +19,11 @@ test('deduplicates - moves existing stock to front', () => {
   expect(result.current.recentlyViewed.length).toBe(2);
 });
 
-test('respects limit of 5', () => {
+test('respects limit of 8', () => {
   const { result } = renderHook(() => useRecentlyViewed());
-  // 6 stocks
-  ['A','B','C','D','E','F'].forEach(s => {
+  // 8 stocks
+  ['A','B','C','D','E','F','G','H'].forEach(s => {
     act(() => result.current.addRecentStock({ symbol: s }));
   });
-  expect(result.current.recentlyViewed.length).toBe(5);
+  expect(result.current.recentlyViewed.length).toBe(8);
 });
