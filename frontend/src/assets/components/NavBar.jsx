@@ -27,7 +27,7 @@ export default function NavBar({ mode, toggleMode }) {
     return (
         <AppBar position="sticky">
             <Toolbar sx={{ gap: 3 }}>
-                <Typography variant="h6" component={RouterLink} to="/" sx={{ textDecoration: "none", color: "inherit", textAlign: "center", display: "flex", alignItems: "center", gap: 1 }}>
+                <Typography variant="h6" component={RouterLink} to="/" sx={{ textDecoration: "none", color: "inherit", textAlign: "center", display: "flex", alignItems: "center", gap: 1, "&:hover": { backgroundColor: mode === "light" ? "rgba(0, 0, 0, 0.35)" : "rgba(255, 255, 255, 0.08)" } }}>
                     <img src="/Logo.png" alt="S&S Logo" style={{ height: 36 }} />
                     Stock & Sentiment
                 </Typography>
@@ -40,7 +40,7 @@ export default function NavBar({ mode, toggleMode }) {
                             color="inherit"
                             component={RouterLink}
                             to={link.to}
-                            sx={{ textTransform: "none", fontSize: "1.1rem" }}
+                            sx={{ textTransform: "none", fontSize: "1.1rem", "&:hover": { backgroundColor: mode === "light" ? "rgba(0, 0, 0, 0.35)" : "rgba(255, 255, 255, 0.08)" } }}
                         >
                             {link.label}
                         </Button>
